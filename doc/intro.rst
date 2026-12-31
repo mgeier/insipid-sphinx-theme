@@ -78,9 +78,8 @@ configurable
     see :doc:`customization` for details.
 
 support for right-to-left languages
-    *Help needed!*
-    For now, there are no special arrangements in place
-    except for a measly :theme-option:`rightsidebar` theme option.
+    Use :theme-option:`is_rtl` to change the reading direction
+    and :theme-option:`rightsidebar` to put the sidebar on the right.
 
 optional JavaScript
     Some features (like resizing the sidebar, storing the sidebar state when

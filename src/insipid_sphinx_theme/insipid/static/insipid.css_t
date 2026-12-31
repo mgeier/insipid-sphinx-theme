@@ -1,6 +1,7 @@
 /* -- variables ------------------------------------------------------------- */
 
 {%- set sidebar_side = 'right' if theme_rightsidebar|tobool else 'left' %}
+{%- set rtl = theme_is_rtl|tobool %}
 
 :root {
     --sidebar-width: {{ theme_sidebarwidth|todim }};
@@ -131,7 +132,7 @@ blockquote {
     clear: inline-start;
     margin: 10px 0;
     border: 1px solid #0002;
-    border-left-width: 7px;
+    border-inline-start-width: 7px;
     padding: 0 1em;
 }
 
@@ -175,6 +176,25 @@ strong:target {
     background-color: unset;
 }
 
+{% if rtl %}
+/* Mirror the label and paragraph offsets from basic.css. */
+aside.footnote > span, div.citation > span {
+    float: inline-start;
+}
+
+aside.footnote > span:last-of-type, div.citation > span:last-of-type {
+    padding-inline: 0 0.5em;
+}
+
+aside.footnote > p {
+    margin-inline: 2em 0;
+}
+
+div.citation > p {
+    margin-inline: 4em 0;
+}
+{% endif %}
+
 .footnote:target .label {
     padding: 3px;
     margin: -3px;
@@ -183,15 +203,15 @@ strong:target {
 
 .citation:target .label {
     padding: 3px;
-    margin-left: -3px;
+    margin-inline-start: -3px;
     margin-top: -3px;
     margin-bottom: -3px;
-    margin-right: 5px;
+    margin-inline-end: 5px;
     background-color: #fbe54e;
 }
 
 .citation:target .backrefs {
-    margin-left: -8px;
+    margin-inline-start: -8px;
 }
 
 hr.docutils {
@@ -262,6 +282,13 @@ a.external:visited {
 code, pre, kbd, samp {
     font-family: 'DejaVu Sans Mono', Menlo, monospace;
 }
+
+{% if rtl %}
+code, pre, kbd, samp, .highlight, .sig, .math {
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+{% endif %}
 
 pre {
     padding: 7px;
@@ -382,7 +409,8 @@ div.body > nav.contents {
 
 div.sidebar,
 aside.sidebar {
-    margin-right: -7px;
+    float: inline-end;
+    margin-inline: 1em -7px;
 }
 
 div.admonition > p.admonition-title,
@@ -489,6 +517,10 @@ div.body .sidebar dl:not(.glossary) > dt {
 
 /* -- tables and lists ------------------------------------------------------ */
 
+th, div.body td, table.indextable td {
+    text-align: start;
+}
+
 table.docutils {
     overflow-x: auto;
     display: block;
@@ -516,7 +548,7 @@ table.citation {
 {% endif %}
 
 ol, ul {
-    padding-left: 1.2em;
+    padding-inline-start: 1.2em;
 }
 
 ol.simple p, ul.simple p {
@@ -527,7 +559,7 @@ ol.simple p, ul.simple p {
 .contents ul {
     list-style: none;
     margin-top: 0.5em;
-    padding-left: 2em;
+    padding-inline-start: 2em;
 }
 
 .toctree-wrapper li:not(:first-child),
@@ -537,7 +569,7 @@ ol.simple p, ul.simple p {
 
 .toctree-wrapper > ul,
 .contents > ul {
-    padding-left: unset;
+    padding-inline-start: unset;
 }
 
 dl.citation > dt {
@@ -578,7 +610,7 @@ div.body .sidebar dl > dt:target {
     padding: 3px 7px;
     margin-top: -3px;
     margin-bottom: -3px;
-    margin-left: -7px;
+    margin-inline-start: -7px;
 }
 
 dl.glossary > dt {
@@ -604,9 +636,9 @@ dl.field-list > dt::after {
 
 dd,
 dl.field-list > dd {
-    padding-left: 0;
+    padding-inline: 0;
     margin-top: 3px;
-    margin-left: 2em;
+    margin-inline: 2em 0;
 }
 
 dd:not(:last-child),
@@ -645,24 +677,30 @@ div.body dl.exception > dt:not(:target) {
 }
 
 .relbar > a.previous {
-    float: left;
+    float: inline-start;
 }
 
 .relbar > a.next {
-    float: right;
-    text-align: right;
+    float: inline-end;
+    text-align: end;
 }
+
+{% if rtl %}
+.relbar .icon svg, .nav-icon svg {
+    transform: scaleX(-1);
+}
+{% endif %}
 
 .relbar .icon {
     color: #888;
 }
 
 .relbar .previous .icon {
-    margin-right: 1em;
+    margin-inline-end: 1em;
 }
 
 .relbar .next .icon {
-    margin-left: 1em;
+    margin-inline-start: 1em;
 }
 
 .relbar .title {
@@ -843,8 +881,13 @@ div.sphinxsidebar p.topless {
 }
 
 div.sphinxsidebar ul {
-    padding-left: 0;
-    margin-left: 10px;
+    padding-inline-start: 0;
+    margin-inline-start: 10px;
+}
+
+div.sphinxsidebar ul ul,
+div.sphinxsidebar ul.want-points {
+    margin-inline: 20px 0;  /* override basic.css */
 }
 
 div.sphinxsidebar h3 + ul,
@@ -887,62 +930,16 @@ div.sphinxsidebar h3,
 div.sphinxsidebar h4,
 div.sphinxsidebar p,
 div.sphinxsidebar li {
-    margin-right: -10px;
-    padding-right: 10px;
+    margin-inline: -20px -10px;
+    padding-inline: 20px 10px;
 }
 
-div.sphinxsidebar h3,
-div.sphinxsidebar h4,
-div.sphinxsidebar p,
-div.sphinxsidebar li {
-    margin-left: -20px;
-    padding-left: 20px;
+{% for level in range(2, 11) %}
+div.sphinxsidebar li.toctree-l{{ level }} {
+    margin-inline-start: -{{ level * 20 }}px;
+    padding-inline-start: {{ level * 20 }}px;
 }
-
-div.sphinxsidebar li.toctree-l2 {
-    margin-left: -40px;
-    padding-left: 40px;
-}
-
-div.sphinxsidebar li.toctree-l3 {
-    margin-left: -60px;
-    padding-left: 60px;
-}
-
-div.sphinxsidebar li.toctree-l4 {
-    margin-left: -80px;
-    padding-left: 80px;
-}
-
-div.sphinxsidebar li.toctree-l5 {
-    margin-left: -100px;
-    padding-left: 100px;
-}
-
-div.sphinxsidebar li.toctree-l6 {
-    margin-left: -120px;
-    padding-left: 120px;
-}
-
-div.sphinxsidebar li.toctree-l7 {
-    margin-left: -140px;
-    padding-left: 140px;
-}
-
-div.sphinxsidebar li.toctree-l8 {
-    margin-left: -160px;
-    padding-left: 160px;
-}
-
-div.sphinxsidebar li.toctree-l9 {
-    margin-left: -180px;
-    padding-left: 180px;
-}
-
-div.sphinxsidebar li.toctree-l10 {
-    margin-left: -200px;
-    padding-left: 200px;
-}
+{% endfor %}
 
 body:not(.js) div.sphinxsidebar li.current,
 div.sphinxsidebar .current-page:not(.logo) {
@@ -1008,6 +1005,13 @@ div.sphinxsidebar input {
     margin: 0 5px;
 }
 
+{% if rtl %}
+/* The configured button groups and sidebar use physical sides. */
+#titlebar, #titlebar .buttons {
+    flex-direction: row-reverse;
+}
+{% endif %}
+
 #titlebar .buttons > *,
 #topbar button {
     margin: 0;
@@ -1072,6 +1076,11 @@ body.scrolled #titlebar .top {
 
 /* -- search field in topbar ------------------------------------------------ */
 
+ul.search li p.context {
+    text-align: start;
+    margin-inline: 30px 0;
+}
+
 #topbar #searchbox form {
     display: flex;
     align-items: stretch;
@@ -1117,7 +1126,7 @@ div.body, .relbar, footer, div.articleComments {
 
 .nav-icon {
     position: fixed;
-    right: 0;
+    inset-inline-end: 0;
     margin: {% if theme_body_centered|tobool %}-2em{% else %}0{% endif %} 1em;
     width: 4em;
     height: 4em;
@@ -1136,8 +1145,8 @@ div.body, .relbar, footer, div.articleComments {
 .nav-icon.previous {
     bottom: 50vh;
 {%- if theme_body_centered|tobool %}
-    left: 0;
-    right: unset;
+    inset-inline-start: 0;
+    inset-inline-end: unset;
 {%- endif %}
 }
 
@@ -1145,24 +1154,24 @@ div.body, .relbar, footer, div.articleComments {
     top: 50vh;
 }
 
-{%- if theme_rightsidebar|tobool %}
+{%- if theme_rightsidebar|tobool != rtl %}
 #sidebar-checkbox:checked ~ nav .nav-icon {
-    right: var(--sidebar-width);
+    inset-inline-end: var(--sidebar-width);
 }
 
 {%- if not theme_body_centered|tobool %}
 body:not(.sidebar-resizing) .nav-icon.previous,
 {%- endif %}
 body:not(.sidebar-resizing) .nav-icon.next {
-    transition: right {{ theme_sidebar_transition }};
+    transition: inset-inline-end {{ theme_sidebar_transition }};
 }
 {%- elif theme_body_centered|tobool %}
 #sidebar-checkbox:checked ~ nav .nav-icon.previous {
-    left: var(--sidebar-width);
+    inset-inline-start: var(--sidebar-width);
 }
 
 body:not(.sidebar-resizing) .nav-icon.previous {
-    transition: left {{ theme_sidebar_transition }};
+    transition: inset-inline-start {{ theme_sidebar_transition }};
 }
 {%- endif %}
 
@@ -1172,7 +1181,7 @@ body:not(.sidebar-resizing) .nav-icon.previous {
 
 .viewcode-link {
     font-size: 90%;
-    margin-left: 1em;
+    margin-inline-start: 1em;
 }
 
 div.viewcode-block:target {

@@ -51,6 +51,7 @@ html_theme_options = {
     #'globaltoc_collapse': False,
     #'globaltoc_includehidden': True,
     #'initial_sidebar_visibility_threshold': None,
+    #'is_rtl': True,
     #'left_buttons': [
     #],
     #'navigation_with_keys': False,

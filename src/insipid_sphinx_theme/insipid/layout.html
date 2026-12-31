@@ -1,6 +1,17 @@
 {%- extends "basic/layout.html" %}
 
 
+{# Keep the basic theme's language and content root, and respect custom tags. #}
+{% if theme_is_rtl|tobool and not html_tag %}
+{% set html_tag -%}
+<html dir="rtl"
+  {%- if html5_doctype is defined and not html5_doctype %} xmlns="http://www.w3.org/1999/xhtml"{% endif %}
+  {%- if language %} lang="{{ language|e }}"{% endif %}
+  {%- if content_root is defined %} data-content_root="{{ content_root|e }}"{% endif %}>
+{%- endset %}
+{% endif %}
+
+
 {# Turn comma-separated list into proper list #}
 {% if theme_left_buttons is string and theme_left_buttons %}
 {% set theme_left_buttons = theme_left_buttons.split(',')|map('trim') %}

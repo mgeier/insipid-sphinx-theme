@@ -77,6 +77,29 @@ See below for `default values`_.
     If ``None`` is given, or if JavaScript is disabled in the browser,
     the sidebar is initially hidden, regardless of screen width.
 
+.. theme-option:: is_rtl
+
+    Set to ``True`` for documents written from right to left.
+    This example for :file:`conf.py` builds Arabic documentation
+    with a sidebar on the right.
+
+    .. code-block:: python
+
+        language = 'ar'
+        html_theme_options = {
+            'is_rtl': True,
+            'rightsidebar': True,
+        }
+
+    This sets the reading direction in the HTML, independently of the
+    language used for translations. Code and signatures stay left to right.
+    If :theme-option:`navigation_with_keys` is enabled, the left arrow
+    goes to the next page and the right arrow goes to the previous page.
+
+    The sidebar and the two groups of title bar buttons stay on the sides
+    chosen with :theme-option:`rightsidebar`, :theme-option:`left_buttons`
+    and :theme-option:`right_buttons`.
+
 .. theme-option:: left_buttons
 
     List of templates to show on the left side of the title bar.
