@@ -10,6 +10,30 @@
     // make sure all scripts are re-executed when navigating to cached page
     window.onunload = () => {};
 
+    if (document.documentElement.dir === 'rtl' &&
+            typeof DOCUMENTATION_OPTIONS !== 'undefined' &&
+            DOCUMENTATION_OPTIONS.NAVIGATION_WITH_KEYS) {
+        document.body.addEventListener('keydown', event => {
+            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+                    !['ArrowLeft', 'ArrowRight'].includes(event.key) ||
+                    event.target.matches('input, textarea, select, button')) {
+                return;
+            }
+            // Don't let Sphinx's document listener turn the page the other
+            // way, even at the first or last page where there's no link.
+            event.stopPropagation();
+            if (event.defaultPrevented || event.target.isContentEditable) {
+                return;
+            }
+            const rel = event.key === 'ArrowLeft' ? 'next' : 'prev';
+            const link = document.querySelector('link[rel="' + rel + '"]');
+            if (link && link.href) {
+                event.preventDefault();
+                window.location.href = link.href;
+            }
+        });
+    }
+
     const topbar = document.getElementById('topbar');
     const topbar_placeholder = document.getElementById('topbar-placeholder');
 
